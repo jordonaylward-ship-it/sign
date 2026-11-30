@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#ffffff">
+<title>Documents to sign</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&display=swap" rel="stylesheet">
+<style>
+/* light and plain, the way a signing page from a bank or DocuSign looks: white cards on soft grey, Helvetica, one blue */
+:root{--bg:#f3f4f6;--card:#ffffff;--card2:#f6f7f9;--line:#dcdfe4;--txt:#1d1f23;--mut:#666b75;--blue:#1c59db;--blue2:#1747b3;--yel:#ffc72c;--good:#16794a;--bad:#c62828;--shadow:0 1px 2px rgba(16,24,40,.06),0 2px 8px rgba(16,24,40,.05)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.5 "Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.top{background:#fff;border-bottom:1px solid var(--line);padding:12px 18px;display:flex;align-items:center;gap:12px}
+.top .mk{width:10px;height:22px;border:3px solid var(--blue);border-right:0;border-radius:6px 0 0 6px;flex:none}
+.top .who{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}
+.top .who b{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .who small{font-size:12px;color:var(--mut)}
+.top .sec{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mut);white-space:nowrap}
+.top .sec i{width:10px;height:8px;border:1.6px solid var(--mut);border-radius:2px;position:relative;margin-top:4px}
+.top .sec i::before{content:"";position:absolute;left:1px;top:-6px;width:5px;height:6px;border:1.6px solid var(--mut);border-bottom:0;border-radius:4px 4px 0 0}
+body.docs .top{display:none}
+#fromLine{display:none}
+.wrap{max-width:560px;margin:0 auto;padding:26px 18px calc(110px + env(safe-area-inset-bottom))}
+h1{font-size:26px;line-height:1.2;margin:6px 0 6px;font-weight:700;letter-spacing:-.3px;color:#111317}
+.mut{color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:18px 0;box-shadow:var(--shadow)}
+.doc{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.doc:first-child{border-top:0}
+.doc b{font-weight:600;padding-left:30px;position:relative}
+.doc b::before{content:"";position:absolute;left:0;top:-1px;width:18px;height:22px;border:1.6px solid #9aa1ad;border-radius:3px;background:linear-gradient(#9aa1ad,#9aa1ad) 4px 7px/9px 1.4px no-repeat,linear-gradient(#9aa1ad,#9aa1ad) 4px 11px/9px 1.4px no-repeat,linear-gradient(#9aa1ad,#9aa1ad) 4px 15px/6px 1.4px no-repeat}
+.doc .mut{font-size:14px;white-space:nowrap}
+label.mut{display:block;font-size:14px;margin:6px 0 8px}
+input.code{width:100%;font:600 30px/1 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:12px;text-align:center;background:#fff;color:var(--txt);border:1.5px solid var(--line);border-radius:10px;padding:14px 10px;outline:none}
+input.code:focus,input.box:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(28,89,219,.15)}
+input.box{width:100%;font-size:17px;background:#fff;color:var(--txt);border:1.5px solid var(--line);border-radius:10px;padding:12px;outline:none}
+button{font:inherit;cursor:pointer;border:0}
+.btn{display:block;width:100%;background:var(--blue);color:#fff;font-weight:700;font-size:16px;letter-spacing:.2px;border-radius:8px;padding:15px;margin-top:14px;box-shadow:0 1px 2px rgba(16,24,40,.12)}
+.btn:active{background:var(--blue2)}
+.btn:disabled{opacity:.4}
+.btn.ghost{background:#fff;color:var(--txt);border:1.5px solid var(--line);box-shadow:none}
+.msg{min-height:22px;margin-top:10px;color:var(--bad);font-size:15px}
+.agree{display:flex;gap:14px;align-items:flex-start;font-size:15px;cursor:pointer;color:#2b2e34}
+.agree input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--blue);flex:none}
+.hide{display:none!important}
+.bar{position:sticky;top:0;z-index:5;background:#fff;padding:12px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px;box-shadow:0 1px 6px rgba(16,24,40,.06)}
+.bar b{font-size:15px;font-weight:700}
+.pill{background:#eef2fb;color:var(--blue);border-radius:999px;padding:5px 11px;font-size:13px;font-weight:700;white-space:nowrap}
+.pages{max-width:900px;margin:0 auto;padding:14px 10px calc(120px + env(safe-area-inset-bottom))}
+.dname{color:var(--mut);font-size:13px;font-weight:600;margin:18px 4px 8px;text-transform:uppercase;letter-spacing:.6px}
+.pg{position:relative;background:#fff;border-radius:2px;overflow:hidden;margin:0 0 14px;box-shadow:0 1px 3px rgba(16,24,40,.12),0 4px 14px rgba(16,24,40,.06)}
+.pg>img{display:block;width:100%;height:auto;min-height:120px;background:#fafafa}
+.f{position:absolute;border:1.5px solid #e0a800;background:rgba(255,199,44,.85);border-radius:3px;display:flex;align-items:center;justify-content:center;color:#1d1f23;font-weight:700;font-size:11px;letter-spacing:.3px;cursor:pointer;overflow:visible;box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.f::after{content:"";position:absolute;inset:-10px}
+.f.done{border-color:transparent;background:transparent;box-shadow:none}
+.f.done.auto{background:transparent}
+.f img{width:100%;height:100%;object-fit:contain;pointer-events:none}
+.f .tx{font-weight:500;font-size:11px;color:#111;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 2px}
+.f.opt{border-style:dashed;background:rgba(255,199,44,.45)}
+.f.pulse{animation:pulse 1s ease 2}
+@keyframes pulse{50%{transform:scale(1.08);box-shadow:0 0 0 6px rgba(255,199,44,.45)}}
+.foot{position:fixed;left:0;right:0;bottom:0;z-index:6;background:#fff;border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom));box-shadow:0 -2px 10px rgba(16,24,40,.06)}
+.foot .btn{margin:0 auto;max-width:560px}
+.sheet{position:fixed;inset:0;z-index:20;background:rgba(17,19,23,.45);display:flex;align-items:flex-end;justify-content:center}
+.sheet .in{width:100%;max-width:620px;background:#fff;border-radius:16px 16px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -6px 30px rgba(16,24,40,.18)}
+.sheet .in>b{font-size:17px}
+.tabs{display:flex;background:#eef0f3;border-radius:10px;padding:3px;margin:12px 0 14px}
+.tabs button{flex:1;background:transparent;color:var(--mut);padding:9px;border-radius:8px;font-weight:700;font-size:15px}
+.tabs button.on{background:#fff;color:var(--txt);box-shadow:0 1px 3px rgba(16,24,40,.12)}
+canvas.pad{display:block;width:100%;height:190px;background:#fff;border:1.5px dashed #c3c8d0;border-radius:10px;touch-action:none}
+.typed{background:#fff;border:1.5px dashed #c3c8d0;border-radius:10px;height:120px;display:flex;align-items:center;justify-content:center;color:#0b1f4d;font:600 44px "Dancing Script",cursive;overflow:hidden;white-space:nowrap;padding:0 10px;margin-top:10px}
+.row{display:flex;gap:10px}
+.row .btn{margin-top:12px}
+.spin{width:28px;height:28px;border:3px solid var(--line);border-top-color:var(--blue);border-radius:50%;animation:sp 0.8s linear infinite;margin:30px auto}
+@keyframes sp{to{transform:rotate(360deg)}}
+.big{width:58px;height:58px;border-radius:50%;background:#e7f4ec;color:var(--good);font-size:30px;font-weight:700;display:flex;align-items:center;justify-content:center;margin:10px 0 6px}
+small.tiny{font-size:12px;color:var(--mut)}
+</style>
+</head>
+<body>
+<header class="top"><span class="mk"></span><span class="who"><b id="topName">Documents to sign</b><small id="topSub"></small></span><span class="sec"><i></i>Secure</span></header>
+<!-- 1. code -->
+<div id="vStart" class="wrap">
+  <div class="spin" id="startSpin"></div>
+  <div id="startBody" class="hide">
+    <div class="mut" id="fromLine"></div>
+    <h1 id="hello"></h1>
+    <div class="mut" id="lead"></div>
+    <div class="card" id="docList"></div>
+    <label class="mut" for="code">Your 6 digit code</label>
+    <input id="code" class="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="000000">
+    <div class="msg" id="codeMsg"></div>
+    <button class="btn" id="codeGo">Continue</button>
+  </div>
+  <div id="stopBody" class="hide card"><b id="stopTitle"></b><div class="mut" id="stopText" style="margin-top:6px"></div></div>
+</div>
+<!-- 2. agreement -->
+<div id="vAgree" class="wrap hide">
+  <h1>Before you sign</h1>
+  <div class="card">
+    <label class="agree"><input type="checkbox" id="agreeBox"><span id="agreeText"></span></label>
+  </div>
+  <div class="msg" id="agreeMsg"></div>
+  <button class="btn" id="agreeGo" disabled>Start signing</button>
+</div>
+<!-- 3. documents -->
+<div id="vDocs" class="hide">
+  <div class="bar"><b id="barText">Tap each yellow box</b><span class="pill" id="count"></span></div>
+  <div class="pages" id="pages"></div>
+  <div class="foot"><button class="btn" id="nextGo">Next</button></div>
+</div>
+<!-- 4. done -->
+<div id="vDone" class="wrap hide">
+  <div class="spin" id="doneSpin"></div>
+  <div id="doneBody" class="hide">
+    <div class="big">✓</div>
+    <h1 id="doneTitle">All signed</h1>
+    <div class="mut" id="doneText"></div>
+    <button class="btn" id="dlGo">Download your copy</button>
+    <div class="card"><small class="tiny" id="doneId"></small></div>
+  </div>
+  <div id="doneErr" class="hide">
+    <h1>Signed</h1>
+    <div class="mut" id="doneErrText"></div>
+    <button class="btn" id="retryGo">Try again</button>
+  </div>
+</div>
+<!-- signature sheet -->
+<div class="sheet hide" id="sheet">
+  <div class="in">
+    <b id="sheetTitle">Your signature</b>
+    <div class="tabs"><button id="tDraw" class="on">Draw</button><button id="tType">Type</button></div>
+    <div id="drawBox"><canvas class="pad" id="pad"></canvas><div class="mut" style="font-size:13px;margin-top:6px">Sign with your finger in the white box</div></div>
+    <div id="typeBox" class="hide"><input class="box" id="typeName" autocomplete="name"><div class="typed" id="typedView"></div></div>
+    <div class="row"><button class="btn ghost" id="sheetClear">Clear</button><button class="btn" id="sheetUse">Use this</button></div>
+    <button class="btn ghost" id="sheetClose" style="margin-top:8px">Not now</button>
+  </div>
+</div>
+<!-- a box to type in -->
+<div class="sheet hide" id="textSheet">
+  <div class="in">
+    <b id="textTitle"></b>
+    <input class="box" id="textIn" style="margin-top:12px" maxlength="300">
+    <div class="msg" id="textMsg"></div>
+    <div class="row"><button class="btn ghost" id="textBack">Go back</button><button class="btn" id="textUse">Save</button></div>
+  </div>
+</div>
+<!-- confirm sheet -->
+<div class="sheet hide" id="confirm">
+  <div class="in">
+    <b id="confirmTitle"></b>
+    <div class="mut" id="confirmText" style="margin-top:6px"></div>
+    <button class="btn" id="confirmGo">Sign now</button>
+    <button class="btn ghost" id="confirmBack">Go back</button>
+  </div>
+</div>
+<script src="../vendor/pdf-lib.min.js" defer></script>
+<script src="seal.js" defer></script>
+<script>
+'use strict';
+var API = '';
+var $ = function (id) { return document.getElementById(id); };
+var P = (function () { var h = {}; location.hash.replace(/^#/, '').split('&').forEach(function (kv) { var i = kv.indexOf('='); if (i > 0) h[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1)); }); return h; })();
+var S = { ip: '', s: '', env: null, pages: [], docs: [], sig: null, init: null, method: 'drawn', values: {}, done: {}, out: null, viewed: null, me: 1, who: null };
+var UA = navigator.userAgent.slice(0, 300);
+
+function show(id) { ['vStart', 'vAgree', 'vDocs', 'vDone'].forEach(function (v) { $(v).classList.toggle('hide', v !== id); }); document.body.classList.toggle('docs', id === 'vDocs'); window.scrollTo(0, 0); }
+function stop(title, text) { $('startSpin').classList.add('hide'); $('startBody').classList.add('hide'); $('stopBody').classList.remove('hide'); $('stopTitle').textContent = title; $('stopText').textContent = text || ''; show('vStart'); }
+
+// every call: text/plain so there is no preflight, the reply is JSON
+function call(action, extra, tries) {
+  var body = Object.assign({ action: action, id: P.e, t: P.t, s: S.s, ip: S.ip, ua: UA }, extra || {});
+  tries = tries == null ? 2 : tries;
+  return fetch(API + '?hubsign=1', { method: 'POST', body: JSON.stringify(body), redirect: 'follow' })
+    .then(function (r) { return r.json(); })
+    .catch(function (e) { if (tries > 0) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return call(action, extra, tries - 1); }); throw new Error('No connection. Check your signal and try again'); });
+}
+function ipLookup() {
+  function t(p, ms) { return Promise.race([p, new Promise(function (_, no) { setTimeout(function () { no(new Error('slow')); }, ms); })]); }
+  return t(fetch('https://1.1.1.1/cdn-cgi/trace').then(function (r) { return r.text(); }).then(function (x) { var m = /\bip=([0-9a-fA-F:.]+)/.exec(x); if (!m) throw 0; return m[1]; }), 3000)
+    .catch(function () { return t(fetch('https://api.ipify.org?format=json').then(function (r) { return r.json(); }).then(function (j) { return j.ip; }), 3000); })
+    .then(function (ip) { S.ip = String(ip || '').slice(0, 45); }).catch(function () {});
+}
+function b64(u8) { var s = '', i; for (i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); }
+function unb64(s) { var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+function first(n) { return String(n || '').trim().split(/\s+/)[0] || ''; }
+function okMail(m) { return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m); }
+// what happens to their copy: by email when Jordy gave one, otherwise he has it for them
+function waitText(names, mailed, from) {
+  var w = (names || []).filter(Boolean), once = w.length ? 'Once ' + w.join(' and ') + ' signs too, ' : '';
+  if (mailed === false) return (once ? once + 'ask ' : 'Ask ') + (first(from) || 'the sender') + ' for your signed copy.';
+  return once ? once + 'the signed copy comes to you by email.' : 'The signed copy is on its way by email.';
+}
+// the one signing on this page: one of one, or one of two with boxes of their own
+function mine(f) { return (f.who || 1) === S.me; }
+
+// ---------- 1. open the link
+function start() {
+  if (!/^[0-9A-Z]{20}$/.test(P.e || '') || !/^[0-9a-f]{64}$/.test(P.t || '')) return stop('This link is not complete', 'Ask for the link to be sent again.');
+  Promise.all([ipLookup(), fetch('config.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (c) { if (!/^https:\/\//.test(c.api || '')) throw 0; API = c.api; })])
+  .catch(function () { throw new Error('Signing is not switched on yet'); })
+  .then(function () { return call('open'); }).then(function (r) {
+    if (!r.ok) return stop('Can\'t open these documents', r.error);
+    if (r.status === 'signed' || r.status === 'completed') return stop('Already signed', 'These documents were signed. ' + (r.mailed === false ? 'Ask ' + (first(r.from) || 'the sender') + ' if you need a copy.' : 'Your copy was sent to you.'));
+    if (r.mine === 'signed') return stop('You have signed', waitText(r.waitingFor, r.mailed !== false, r.from));
+    $('startSpin').classList.add('hide'); $('startBody').classList.remove('hide');
+    $('fromLine').textContent = r.from + (r.title ? ', ' + r.title : '');
+    $('topName').textContent = r.from; $('topSub').textContent = r.title || '';
+    $('hello').textContent = 'Hi ' + (r.to || 'there');
+    $('lead').textContent = r.from.split(' ')[0] + ' has ' + r.docs.length + (r.docs.length === 1 ? ' document' : ' documents') + ' for you to sign.';
+    r.docs.forEach(function (d) {
+      var row = document.createElement('div'); row.className = 'doc';
+      var a = document.createElement('b'); a.textContent = d.name.replace(/\.pdf$/i, '');
+      var b = document.createElement('span'); b.className = 'mut'; b.textContent = d.pages + (d.pages === 1 ? ' page' : ' pages');
+      row.appendChild(a); row.appendChild(b); $('docList').appendChild(row);
+    });
+    S.from = r.from;
+    if (r.locked) { $('codeMsg').textContent = 'Too many wrong codes. Ask ' + first(r.from) + ' for a new one.'; $('codeGo').disabled = true; }
+    $('code').focus();
+  }).catch(function (e) { stop('Can\'t open these documents', e.message); });
+}
+function unlock() {
+  var code = $('code').value.replace(/\D/g, '');
+  if (code.length !== 6) { $('codeMsg').textContent = 'The code has 6 numbers'; return; }
+  $('codeGo').disabled = true; $('codeMsg').textContent = '';
+  call('unlock', { code: code }).then(function (r) {
+    if (!r.ok) {
+      $('codeGo').disabled = r.error === 'locked' || r.left === 0;
+      $('codeMsg').textContent = r.error === 'wrong code' ? (r.left > 0 ? 'That code doesn\'t match. ' + r.left + (r.left === 1 ? ' try left.' : ' tries left.') : 'Too many wrong codes. Ask ' + first(S.from) + ' for a new one.') : (r.message || r.error);
+      return;
+    }
+    S.s = r.s; S.env = r.env; S.pages = r.pages; S.me = r.me || 1;
+    S.who = (r.env.signers || []).filter(function (x) { return x.n === S.me; })[0] || r.env.signer;
+    $('agreeText').textContent = r.env.consentText;
+    show('vAgree');
+    prefetchDocs();
+  }).catch(function (e) { $('codeGo').disabled = false; $('codeMsg').textContent = e.message; });
+}
+
+// ---------- 2. agree to sign electronically
+function agree() {
+  $('agreeGo').disabled = true;
+  call('consent').then(function (r) {
+    if (!r.ok) { $('agreeGo').disabled = false; $('agreeMsg').textContent = r.error; return; }
+    buildPages(); show('vDocs');
+  }).catch(function (e) { $('agreeGo').disabled = false; $('agreeMsg').textContent = e.message; });
+}
+
+// the original PDFs come down while they read, ready to put the signatures on
+function prefetchDocs() {
+  S.docsReady = Promise.all(S.env.docs.map(function (d, i) {
+    return call('doc', { i: i }).then(function (r) { if (!r.ok) throw new Error(r.error); return unb64(r.b64); });
+  })).then(function (list) { S.docs = list; return list; });
+  S.docsReady.catch(function () {});
+}
+
+// ---------- 3. the pages, with a box over every place to sign
+function fieldsOn(doc, page) { return S.env.fields.filter(function (f) { return f.doc === doc && f.page === page && mine(f); }); }
+function needs(f) { return f.type === 'sign' || f.type === 'initial' || (f.type === 'text' && f.required) || (f.type === 'check' && f.required) || (f.type === 'email' && f.required && !S.who.email); }
+function buildPages() {
+  var box = $('pages'); box.innerHTML = '';
+  var lastDoc = -1, imgs = [];
+  S.pages.forEach(function (p) {
+    if (p.doc !== lastDoc) { lastDoc = p.doc; var dn = document.createElement('div'); dn.className = 'dname'; dn.textContent = S.env.docs[p.doc].name.replace(/\.pdf$/i, ''); box.appendChild(dn); }
+    var pg = document.createElement('div'); pg.className = 'pg';
+    var img = document.createElement('img'); img.alt = 'Page ' + (p.page + 1);
+    img.style.aspectRatio = p.w + ' / ' + p.h;
+    pg.appendChild(img); imgs.push({ img: img, part: 'page-' + p.doc + '-' + p.page });
+    fieldsOn(p.doc, p.page).forEach(function (f) {
+      var el = document.createElement('div'); el.className = 'f'; el.id = 'f_' + f.id;
+      el.style.left = (f.fx * 100) + '%'; el.style.top = (f.fy * 100) + '%'; el.style.width = (f.fw * 100) + '%'; el.style.height = (f.fh * 100) + '%';
+      if (!f.required && (f.type === 'text' || f.type === 'check')) el.classList.add('opt');
+      if (f.type === 'date' || f.type === 'name' || (f.type === 'email' && S.who.email)) {
+        el.classList.add('done', 'auto');
+        var tx = document.createElement('span'); tx.className = 'tx';
+        tx.textContent = f.type === 'date' ? today() : f.type === 'email' ? S.who.email : S.who.name; el.appendChild(tx);
+      } else {
+        el.textContent = f.type === 'sign' ? 'Sign' : f.type === 'initial' ? 'Initial' : f.type === 'email' ? 'Email' : f.type === 'text' ? (f.label || 'Type') : '';
+        el.addEventListener('click', function () { tap(f, el); });
+      }
+      pg.appendChild(el);
+    });
+    box.appendChild(pg);
+  });
+  // load the page pictures three at a time
+  var q = imgs.slice(), live = 0, loaded = 0;
+  function pump() {
+    while (live < 3 && q.length) (function (it) {
+      live++;
+      call('page', { part: it.part }).then(function (r) { if (r.ok) it.img.src = 'data:image/jpeg;base64,' + r.b64; })
+        .catch(function () {}).then(function () { live--; loaded++; if (loaded === 1) S.viewed = call('viewed').catch(function () {}); pump(); });
+    })(q.shift());
+  }
+  pump();
+  count();
+}
+function today() { var d = new Date(), z = function (n) { return (n < 10 ? '0' : '') + n; }; return z(d.getDate()) + '/' + z(d.getMonth() + 1) + '/' + d.getFullYear(); }
+function left() { return S.env.fields.filter(function (f) { return mine(f) && needs(f) && !S.done[f.id]; }); }
+function count() {
+  var all = S.env.fields.filter(function (f) { return mine(f) && needs(f); }).length, l = left().length;
+  $('count').textContent = (all - l) + ' of ' + all;
+  $('nextGo').textContent = l ? 'Next' : 'Finish';
+  $('barText').textContent = l ? 'Tap each yellow box' : 'All done, tap Finish';
+}
+function tap(f, el) {
+  if (f.type === 'sign' || f.type === 'initial') {
+    var have = f.type === 'sign' ? S.sig : S.init;
+    if (S.done[f.id]) { delete S.done[f.id]; el.classList.remove('done'); el.textContent = f.type === 'sign' ? 'Sign' : 'Initial'; count(); return; }
+    if (!have) return openSheet(f.type, function () { tap(f, el); });
+    el.textContent = ''; var im = document.createElement('img'); im.src = have.url; el.appendChild(im);
+    el.classList.add('done'); S.done[f.id] = 1;
+  } else if (f.type === 'text' || f.type === 'email') {
+    var em = f.type === 'email', ti = $('textIn');
+    $('textTitle').textContent = em ? 'Your email' : f.label || 'Type here';
+    ti.type = em ? 'email' : 'text'; ti.setAttribute('inputmode', em ? 'email' : 'text'); ti.setAttribute('autocomplete', em ? 'email' : 'off');
+    $('textMsg').textContent = '';
+    ti.value = S.values[f.id] || '';
+    $('textSheet').classList.remove('hide'); ti.focus();
+    S.textFor = { f: f, el: el };
+    return;
+  } else if (f.type === 'check') {
+    S.values[f.id] = !S.values[f.id];
+    el.textContent = S.values[f.id] ? '✕' : '';
+    if (S.values[f.id]) S.done[f.id] = 1; else delete S.done[f.id];
+    el.classList.toggle('done', !!S.values[f.id]);
+  }
+  count();
+}
+function saveText() {
+  var f = S.textFor.f, el = S.textFor.el, v = $('textIn').value.trim().slice(0, f.type === 'email' ? 120 : 300);
+  if (f.type === 'email' && v && !okMail(v)) { $('textMsg').textContent = 'That email does not look right'; return; }
+  S.values[f.id] = v;
+  $('textSheet').classList.add('hide');
+  el.textContent = '';
+  if (S.values[f.id]) { var t = document.createElement('span'); t.className = 'tx'; t.textContent = S.values[f.id]; el.appendChild(t); S.done[f.id] = 1; el.classList.add('done'); }
+  else { delete S.done[f.id]; el.classList.remove('done'); el.textContent = f.type === 'email' ? 'Email' : f.label || 'Type'; }
+  count();
+}
+function next() {
+  var l = left();
+  if (!l.length) return askFinish();
+  var el = $('f_' + l[0].id);
+  el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  el.classList.remove('pulse'); void el.offsetWidth; el.classList.add('pulse');
+}
+
+// ---------- the signature sheet: draw with a finger, or type
+var pad, pctx, inked = false, mode = 'draw', kind = 'sign', after = null;
+function openSheet(k, then) {
+  kind = k; after = then;
+  $('sheetTitle').textContent = k === 'sign' ? 'Your signature' : 'Your initials';
+  $('typeName').value = k === 'sign' ? S.who.name : S.who.name.split(/\s+/).map(function (w) { return w[0] || ''; }).join('').toUpperCase();
+  $('sheet').classList.remove('hide');
+  setMode('draw'); sizePad(); clearPad(); typed();
+}
+function closeSheet() { $('sheet').classList.add('hide'); after = null; }
+function setMode(m) { mode = m; $('tDraw').classList.toggle('on', m === 'draw'); $('tType').classList.toggle('on', m === 'type'); $('drawBox').classList.toggle('hide', m !== 'draw'); $('typeBox').classList.toggle('hide', m !== 'type'); }
+function sizePad() {
+  pad = $('pad'); var r = pad.getBoundingClientRect(), d = Math.max(window.devicePixelRatio || 1, 2);
+  pad.width = Math.round(r.width * d); pad.height = Math.round(r.height * d);
+  pctx = pad.getContext('2d'); pctx.setTransform(d, 0, 0, d, 0, 0);
+  pctx.lineCap = 'round'; pctx.lineJoin = 'round'; pctx.strokeStyle = '#0b1f4d'; pctx.lineWidth = 2.6;
+}
+function clearPad() { if (pctx) { pctx.save(); pctx.setTransform(1, 0, 0, 1, 0, 0); pctx.clearRect(0, 0, pad.width, pad.height); pctx.restore(); } inked = false; }
+(function () {
+  var down = false, pts = [];
+  function pt(e) { var r = $('pad').getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+  $('pad').addEventListener('pointerdown', function (e) { down = true; pts = [pt(e)]; $('pad').setPointerCapture(e.pointerId); e.preventDefault(); });
+  $('pad').addEventListener('pointermove', function (e) {
+    if (!down) return; var p = pt(e); pts.push(p);
+    if (pts.length > 2) {
+      var a = pts[pts.length - 3], b = pts[pts.length - 2], c = p;
+      pctx.beginPath(); pctx.moveTo((a.x + b.x) / 2, (a.y + b.y) / 2); pctx.quadraticCurveTo(b.x, b.y, (b.x + c.x) / 2, (b.y + c.y) / 2); pctx.stroke();
+      inked = true;
+    }
+    e.preventDefault();
+  });
+  function up() { if (down && pts.length && pts.length < 3) { var p = pts[0]; pctx.beginPath(); pctx.arc(p.x, p.y, 1.4, 0, 7); pctx.fillStyle = '#0b1f4d'; pctx.fill(); inked = true; } down = false; }
+  $('pad').addEventListener('pointerup', up); $('pad').addEventListener('pointercancel', up);
+})();
+function typed() { $('typedView').textContent = $('typeName').value; }
+// the picture of the signature, trimmed to the ink, as PNG bytes and a picture to show
+function trim(cv) {
+  var g = cv.getContext('2d'), d = g.getImageData(0, 0, cv.width, cv.height).data, x0 = cv.width, y0 = cv.height, x1 = -1, y1 = -1;
+  for (var y = 0; y < cv.height; y += 2) for (var x = 0; x < cv.width; x += 2) if (d[(y * cv.width + x) * 4 + 3] > 20) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  if (x1 < 0) return null;
+  var m = 8; x0 = Math.max(0, x0 - m); y0 = Math.max(0, y0 - m); x1 = Math.min(cv.width, x1 + m); y1 = Math.min(cv.height, y1 + m);
+  var s = Math.min(1, 700 / (x1 - x0)), o = document.createElement('canvas');
+  o.width = Math.round((x1 - x0) * s); o.height = Math.round((y1 - y0) * s);
+  o.getContext('2d').drawImage(cv, x0, y0, x1 - x0, y1 - y0, 0, 0, o.width, o.height);
+  return o;
+}
+function typedCanvas(text) {
+  var c = document.createElement('canvas'), g = c.getContext('2d'), size = 120;
+  g.font = '600 ' + size + 'px "Dancing Script", cursive';
+  c.width = Math.ceil(g.measureText(text).width + 40); c.height = 190;
+  g.font = '600 ' + size + 'px "Dancing Script", cursive'; g.fillStyle = '#0b1f4d'; g.textBaseline = 'middle';
+  g.fillText(text, 20, 98);
+  return trim(c);
+}
+function useSig() {
+  var cv;
+  if (mode === 'draw') { if (!inked) return; cv = trim(pad); }
+  else { var t = $('typeName').value.trim(); if (!t) return; cv = typedCanvas(t); }
+  if (!cv) return;
+  var url = cv.toDataURL('image/png'), item = { url: url, bytes: unb64(url.split(',')[1]) };
+  if (kind === 'sign') { S.sig = item; S.method = mode === 'type' ? 'typed' : 'drawn'; } else S.init = item;
+  var then = after; $('sheet').classList.add('hide'); after = null;
+  if (then) then();
+}
+
+// ---------- 4. sign, put the signatures on, file the copy
+function askFinish() {
+  var n = S.env.fields.filter(function (f) { return f.type === 'sign' && mine(f); }).length;
+  $('confirmTitle').textContent = 'Sign ' + S.env.docs.length + (S.env.docs.length === 1 ? ' document?' : ' documents?');
+  $('confirmText').textContent = 'Your signature goes in ' + n + (n === 1 ? ' place' : ' places') + '. This is the same as signing on paper.';
+  $('confirm').classList.remove('hide');
+}
+function finish() {
+  $('confirm').classList.add('hide'); show('vDone');
+  $('doneSpin').classList.remove('hide'); $('doneBody').classList.add('hide'); $('doneErr').classList.add('hide');
+  // the server logs that the pages were seen before it logs the signing, so the certificate keeps the steps in order.
+  // On a slow line that call can still be on its way, so wait for it, 8 seconds at most
+  var seen = Promise.race([S.viewed || Promise.resolve(), new Promise(function (ok) { setTimeout(ok, 8000); })]);
+  var signed = S.signedEnv ? Promise.resolve({ ok: true, env: S.signedEnv }) : seen.then(function () {
+    return call('sign', { sig: b64(S.sig.bytes), init: S.init ? b64(S.init.bytes) : '', method: S.method, values: S.values }); });
+  signed.then(function (r) {
+    if (!r.ok) throw new Error(r.error);
+    S.signedEnv = r.env;
+    if (r.all === false) return 'waiting';
+    // two signers: the copy carries both signatures, so the page gets the other one's from the server
+    var both = (r.env.signers || []).length > 1 ? call('sigs').then(function (g) {
+      if (!g.ok) throw new Error(g.error);
+      var sigs = {}, inits = {};
+      Object.keys(g.sigs || {}).forEach(function (k) { sigs[k] = unb64(g.sigs[k]); });
+      Object.keys(g.inits || {}).forEach(function (k) { inits[k] = unb64(g.inits[k]); });
+      return { sigs: sigs, inits: inits };
+    }) : Promise.resolve(null);
+    return Promise.all([S.docsReady.then(function (docs) { return checkDocs(docs, r.env); }), both]).then(function (x) {
+      var o = { docs: x[0], fields: r.env.fields, values: r.env.values || {}, sig: S.sig.bytes, init: S.init ? S.init.bytes : null,
+        signedAt: r.env.signedAt, env: r.env, events: r.env.events };
+      if (x[1]) { o.sigs = x[1].sigs; o.inits = x[1].inits; o.sigs[S.me] = S.sig.bytes; if (S.init) o.inits[S.me] = S.init.bytes; }
+      return HubSeal.seal(o);
+    }).then(function (out) {
+      S.out = out.combined;
+      return call('store', { pdf: b64(out.combined) }, 3);
+    });
+  }).then(function (r) {
+    if (r !== 'waiting' && !r.ok) throw new Error(r.error);
+    var e = S.signedEnv;
+    $('doneSpin').classList.add('hide'); $('doneBody').classList.remove('hide');
+    if (r === 'waiting') {
+      var others = (e.signers || []).filter(function (x) { return x.n !== S.me && !x.signedAt; }).map(function (x) { return first(x.name); });
+      $('doneTitle').textContent = 'Signed, thanks ' + first(S.who.name);
+      $('doneText').textContent = waitText(others, !!S.who.email, (e.sender || {}).name);
+      $('dlGo').classList.add('hide');
+    } else {
+      $('doneTitle').textContent = 'All signed, thanks ' + first(S.who.name);
+      $('doneText').textContent = 'Signed ' + HubSeal.when(e.signedAt) + '. ' + (S.who.email ? 'Your copy is on its way to your email too.' : 'Download your copy below.');
+      $('dlGo').classList.remove('hide');
+    }
+    $('doneId').textContent = 'Envelope ID ' + e.id;
+  }).catch(function (err) {
+    $('doneSpin').classList.add('hide'); $('doneErr').classList.remove('hide');
+    $('doneErrText').textContent = (S.signedEnv ? 'Your signature is saved. ' : '') + (err && err.message || 'Something went wrong') + '.';
+  });
+}
+function checkDocs(docs, env) {
+  return Promise.all(docs.map(function (d) { return HubSeal.sha256(d); })).then(function (h) {
+    h.forEach(function (x, i) { if (x !== env.docs[i].sha256) throw new Error('A document did not come through right, try again'); });
+    return docs;
+  });
+}
+function download() {
+  if (!S.out) return;
+  var a = document.createElement('a'), url = URL.createObjectURL(new Blob([S.out], { type: 'application/pdf' }));
+  a.href = url; a.download = 'Signed documents ' + S.signedEnv.id.slice(0, 8) + '.pdf';
+  document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 4000);
+}
+
+$('code').addEventListener('input', function () { $('codeMsg').textContent = ''; if ($('code').value.replace(/\D/g, '').length === 6) unlock(); });
+$('code').addEventListener('keydown', function (e) { if (e.key === 'Enter') unlock(); });
+$('codeGo').addEventListener('click', unlock);
+$('agreeBox').addEventListener('change', function () { $('agreeGo').disabled = !this.checked; });
+$('agreeGo').addEventListener('click', agree);
+$('nextGo').addEventListener('click', next);
+$('tDraw').addEventListener('click', function () { setMode('draw'); });
+$('tType').addEventListener('click', function () { setMode('type'); typed(); });
+$('typeName').addEventListener('input', typed);
+$('sheetClear').addEventListener('click', function () { if (mode === 'draw') clearPad(); else { $('typeName').value = ''; typed(); } });
+$('sheetUse').addEventListener('click', useSig);
+$('sheetClose').addEventListener('click', closeSheet);
+$('confirmGo').addEventListener('click', finish);
+$('confirmBack').addEventListener('click', function () { $('confirm').classList.add('hide'); });
+$('dlGo').addEventListener('click', download);
+$('textUse').addEventListener('click', saveText);
+$('textIn').addEventListener('keydown', function (e) { if (e.key === 'Enter') saveText(); });
+$('textBack').addEventListener('click', function () { $('textSheet').classList.add('hide'); });
+$('retryGo').addEventListener('click', finish);
+window.addEventListener('resize', function () { if (!$('sheet').classList.contains('hide') && !inked) sizePad(); });
+start();
+</script>
+</body>
+</html>
