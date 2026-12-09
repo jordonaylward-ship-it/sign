@@ -6,9 +6,13 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#ffffff">
+<meta name="hub-sign-page" content="3">
 <title>Documents to sign</title>
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://script.googleusercontent.com">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&display=swap" rel="stylesheet" media="print" onload="this.media='all';window.fontCssIn=1" onerror="window.fontCssIn=1">
 <style>
 /* light and plain, the way a signing page from a bank or DocuSign looks: white cards on soft grey, Helvetica, one blue */
 :root{--bg:#f3f4f6;--card:#ffffff;--card2:#f6f7f9;--line:#dcdfe4;--txt:#1d1f23;--mut:#666b75;--blue:#1c59db;--blue2:#1747b3;--yel:#ffc72c;--good:#16794a;--bad:#c62828;--shadow:0 1px 2px rgba(16,24,40,.06),0 2px 8px rgba(16,24,40,.05)}
@@ -42,6 +46,8 @@ button{font:inherit;cursor:pointer;border:0}
 .btn:active{background:var(--blue2)}
 .btn:disabled{opacity:.4}
 .btn.ghost{background:#fff;color:var(--txt);border:1.5px solid var(--line);box-shadow:none}
+.btn.busy{position:relative;color:transparent;opacity:1}
+.btn.busy::after{content:"";position:absolute;left:50%;top:50%;width:20px;height:20px;margin:-10px 0 0 -10px;border:3px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:sp .8s linear infinite}
 .msg{min-height:22px;margin-top:10px;color:var(--bad);font-size:15px}
 .agree{display:flex;gap:14px;align-items:flex-start;font-size:15px;cursor:pointer;color:#2b2e34}
 .agree input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--blue);flex:none}
@@ -53,6 +59,10 @@ button{font:inherit;cursor:pointer;border:0}
 .dname{color:var(--mut);font-size:13px;font-weight:600;margin:18px 4px 8px;text-transform:uppercase;letter-spacing:.6px}
 .pg{position:relative;background:#fff;border-radius:2px;overflow:hidden;margin:0 0 14px;box-shadow:0 1px 3px rgba(16,24,40,.12),0 4px 14px rgba(16,24,40,.06)}
 .pg>img{display:block;width:100%;height:auto;min-height:120px;background:#fafafa}
+/* a page whose picture is still coming says so, and one that did not come can be tapped to get it again */
+.pg.wait::after,.pg.miss::after{content:attr(data-t);position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;color:#7b818c;font-size:14px;font-weight:600;background:linear-gradient(100deg,#f1f2f4 30%,#fafafa 50%,#f1f2f4 70%);background-size:200% 100%;animation:sh 1.3s linear infinite}
+.pg.miss::after{animation:none;background:#f1f2f4;color:var(--blue);cursor:pointer}
+@keyframes sh{to{background-position:-200% 0}}
 .f{position:absolute;border:1.5px solid #e0a800;background:rgba(255,199,44,.85);border-radius:3px;display:flex;align-items:center;justify-content:center;color:#1d1f23;font-weight:700;font-size:11px;letter-spacing:.3px;cursor:pointer;overflow:visible;box-shadow:0 1px 3px rgba(0,0,0,.18)}
 .f::after{content:"";position:absolute;inset:-10px}
 .f.done{border-color:transparent;background:transparent;box-shadow:none}
@@ -76,6 +86,8 @@ canvas.pad{display:block;width:100%;height:190px;background:#fff;border:1.5px da
 .row .btn{margin-top:12px}
 .spin{width:28px;height:28px;border:3px solid var(--line);border-top-color:var(--blue);border-radius:50%;animation:sp 0.8s linear infinite;margin:30px auto}
 @keyframes sp{to{transform:rotate(360deg)}}
+/* what the page is doing, under every spinner, so a wait never looks like a page that has stopped */
+.say{text-align:center;color:var(--mut);font-size:15px;margin:-14px 0 20px;min-height:22px}
 .big{width:58px;height:58px;border-radius:50%;background:#e7f4ec;color:var(--good);font-size:30px;font-weight:700;display:flex;align-items:center;justify-content:center;margin:10px 0 6px}
 small.tiny{font-size:12px;color:var(--mut)}
 </style>
@@ -84,7 +96,7 @@ small.tiny{font-size:12px;color:var(--mut)}
 <header class="top"><span class="mk"></span><span class="who"><b id="topName">Documents to sign</b><small id="topSub"></small></span><span class="sec"><i></i>Secure</span></header>
 <!-- 1. code -->
 <div id="vStart" class="wrap">
-  <div class="spin" id="startSpin"></div>
+  <div id="startSpin"><div class="spin"></div><div class="say">Opening your documents</div></div>
   <div id="startBody" class="hide">
     <div class="mut" id="fromLine"></div>
     <h1 id="hello"></h1>
@@ -95,7 +107,10 @@ small.tiny{font-size:12px;color:var(--mut)}
     <div class="msg" id="codeMsg"></div>
     <button class="btn" id="codeGo">Continue</button>
   </div>
-  <div id="stopBody" class="hide card"><b id="stopTitle"></b><div class="mut" id="stopText" style="margin-top:6px"></div></div>
+  <div id="stopBody" class="hide">
+    <div class="card"><b id="stopTitle"></b><div class="mut" id="stopText" style="margin-top:6px"></div></div>
+    <button class="btn hide" id="stopGo">Try again</button>
+  </div>
 </div>
 <!-- 2. agreement -->
 <div id="vAgree" class="wrap hide">
@@ -114,16 +129,17 @@ small.tiny{font-size:12px;color:var(--mut)}
 </div>
 <!-- 4. done -->
 <div id="vDone" class="wrap hide">
-  <div class="spin" id="doneSpin"></div>
+  <div id="doneSpin"><div class="spin"></div><div class="say" id="doneSay"></div></div>
   <div id="doneBody" class="hide">
     <div class="big">✓</div>
     <h1 id="doneTitle">All signed</h1>
     <div class="mut" id="doneText"></div>
-    <button class="btn" id="dlGo">Download your copy</button>
+    <div class="mut hide" id="copyLine" style="margin-top:10px"><span id="copyText"></span></div>
+    <button class="btn hide" id="dlGo">Download your copy</button>
     <div class="card"><small class="tiny" id="doneId"></small></div>
   </div>
   <div id="doneErr" class="hide">
-    <h1>Signed</h1>
+    <h1>Not signed yet</h1>
     <div class="mut" id="doneErrText"></div>
     <button class="btn" id="retryGo">Try again</button>
   </div>
@@ -161,22 +177,56 @@ small.tiny{font-size:12px;color:var(--mut)}
 <script src="seal.js" defer></script>
 <script>
 'use strict';
+/* Hub Sign, the page a client signs on. Page 3, 9 Dec 2026, after the first real client was left on a spinner:
+   every call to the server has a time limit and is sent again when it runs out, every wait says what it is waiting
+   for, the pages come down while the agreement is read, and the last wait says when the signature is saved. */
 var API = '';
 var $ = function (id) { return document.getElementById(id); };
 var P = (function () { var h = {}; location.hash.replace(/^#/, '').split('&').forEach(function (kv) { var i = kv.indexOf('='); if (i > 0) h[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1)); }); return h; })();
-var S = { ip: '', s: '', env: null, pages: [], docs: [], sig: null, init: null, method: 'drawn', values: {}, done: {}, out: null, viewed: null, me: 1, who: null };
+var S = { ip: '', s: '', env: null, pages: [], docs: [], sig: null, init: null, method: 'drawn', values: {}, done: {}, out: null,
+  consented: null, viewed: null, shown: false, pic: false, again: false, me: 1, who: null };
 var UA = navigator.userAgent.slice(0, 300);
 
+function wait(ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); }
 function show(id) { ['vStart', 'vAgree', 'vDocs', 'vDone'].forEach(function (v) { $(v).classList.toggle('hide', v !== id); }); document.body.classList.toggle('docs', id === 'vDocs'); window.scrollTo(0, 0); }
-function stop(title, text) { $('startSpin').classList.add('hide'); $('startBody').classList.add('hide'); $('stopBody').classList.remove('hide'); $('stopTitle').textContent = title; $('stopText').textContent = text || ''; show('vStart'); }
+function stop(title, text, again) {
+  $('startSpin').classList.add('hide'); $('startBody').classList.add('hide'); $('stopBody').classList.remove('hide');
+  $('stopTitle').textContent = title; $('stopText').textContent = text || ''; $('stopGo').classList.toggle('hide', !again); show('vStart');
+}
 
-// every call: text/plain so there is no preflight, the reply is JSON
-function call(action, extra, tries) {
-  var body = Object.assign({ action: action, id: P.e, t: P.t, s: S.s, ip: S.ip, ua: UA }, extra || {});
-  tries = tries == null ? 2 : tries;
-  return fetch(API + '?hubsign=1', { method: 'POST', body: JSON.stringify(body), redirect: 'follow' })
-    .then(function (r) { return r.json(); })
-    .catch(function (e) { if (tries > 0) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return call(action, extra, tries - 1); }); throw new Error('No connection. Check your signal and try again'); });
+// Every call: text/plain so there is no preflight, the reply is JSON.
+// A phone's line can go quiet without saying so, and a request sent down it never comes back. So every try has a time
+// limit. A try that runs out, or comes back broken, is dropped and sent again: three tries, each given longer.
+// The server takes a repeat of a call as the same call, so nothing is ever done twice.
+var QUICK = [12000, 20000, 30000];
+var LIMITS = { unlock: [20000, 25000, 30000], page: [30000, 45000, 60000], doc: [30000, 45000, 60000], sigs: [30000, 45000, 60000], store: [30000, 45000] };
+var HICCUP = /Lock timeout|LockService|too many times|Service error|server error|Exceeded maximum|unavailable|timed out|failed while accessing|try again later/i;
+var NOLINE = 'No connection. Check your signal and try again';
+function call(action, extra, slow) {
+  var limits = LIMITS[action] || QUICK;
+  function once(n) {
+    var ctl = window.AbortController ? new AbortController() : null, timer;
+    var late = new Promise(function (_, no) { timer = setTimeout(function () { no(new Error('late')); if (ctl) try { ctl.abort(); } catch (x) {} }, limits[n]); });
+    var body = JSON.stringify(Object.assign({ action: action, id: P.e, t: P.t, s: S.s, ip: S.ip, ua: UA }, extra || {}));
+    var go = fetch(API + '?hubsign=1', { method: 'POST', body: body, redirect: 'follow', signal: ctl ? ctl.signal : undefined })
+      .then(function (r) { return r.json(); })
+      .then(function (r) { if (r && r.ok === false && HICCUP.test(r.error || '')) throw new Error('hiccup'); return r; });
+    return Promise.race([go, late]).then(function (r) { clearTimeout(timer); return r; }, function () {
+      clearTimeout(timer);
+      if (n + 1 >= limits.length) throw new Error(NOLINE);
+      if (slow) slow();
+      return wait(n ? 2000 : 700).then(function () { return once(n + 1); });
+    });
+  }
+  return once(0);
+}
+// a small hello to the server, so the line is awake when the signing is sent
+function warm() {
+  try {
+    var ctl = window.AbortController ? new AbortController() : null;
+    if (ctl) setTimeout(function () { try { ctl.abort(); } catch (x) {} }, 8000);
+    fetch(API + '?warm=1', { cache: 'no-store', signal: ctl ? ctl.signal : undefined }).then(function (r) { return r.text(); }).catch(function () {});
+  } catch (x) {}
 }
 function ipLookup() {
   function t(p, ms) { return Promise.race([p, new Promise(function (_, no) { setTimeout(function () { no(new Error('slow')); }, ms); })]); }
@@ -198,10 +248,18 @@ function waitText(names, mailed, from) {
 function mine(f) { return (f.who || 1) === S.me; }
 
 // ---------- 1. open the link
+function config() {
+  function once(n) {
+    var late = wait(8000).then(function () { throw new Error('late'); });
+    return Promise.race([fetch('config.json', { cache: 'no-store' }).then(function (r) { return r.status === 404 ? {} : r.json(); }), late])
+      .catch(function () { if (n < 2) return wait(700).then(function () { return once(n + 1); }); throw new Error(NOLINE); });
+  }
+  return once(0).then(function (c) { if (!/^https:\/\//.test((c && c.api) || '')) throw new Error('Signing is not switched on yet'); API = c.api; });
+}
 function start() {
   if (!/^[0-9A-Z]{20}$/.test(P.e || '') || !/^[0-9a-f]{64}$/.test(P.t || '')) return stop('This link is not complete', 'Ask for the link to be sent again.');
-  Promise.all([ipLookup(), fetch('config.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (c) { if (!/^https:\/\//.test(c.api || '')) throw 0; API = c.api; })])
-  .catch(function () { throw new Error('Signing is not switched on yet'); })
+  // their address is for the record only, so opening waits a moment for it and no longer
+  Promise.all([config(), Promise.race([ipLookup(), wait(700)])])
   .then(function () { return call('open'); }).then(function (r) {
     if (!r.ok) return stop('Can\'t open these documents', r.error);
     if (r.status === 'signed' || r.status === 'completed') return stop('Already signed', 'These documents were signed. ' + (r.mailed === false ? 'Ask ' + (first(r.from) || 'the sender') + ' if you need a copy.' : 'Your copy was sent to you.'));
@@ -220,13 +278,15 @@ function start() {
     S.from = r.from;
     if (r.locked) { $('codeMsg').textContent = 'Too many wrong codes. Ask ' + first(r.from) + ' for a new one.'; $('codeGo').disabled = true; }
     $('code').focus();
-  }).catch(function (e) { stop('Can\'t open these documents', e.message); });
+  }).catch(function (e) { stop('Can\'t open these documents', e.message, e.message === NOLINE); });
 }
 function unlock() {
   var code = $('code').value.replace(/\D/g, '');
   if (code.length !== 6) { $('codeMsg').textContent = 'The code has 6 numbers'; return; }
-  $('codeGo').disabled = true; $('codeMsg').textContent = '';
+  if (S.unlocking) return;
+  S.unlocking = true; $('codeGo').disabled = true; $('codeGo').classList.add('busy'); $('codeMsg').textContent = '';
   call('unlock', { code: code }).then(function (r) {
+    S.unlocking = false; $('codeGo').classList.remove('busy');
     if (!r.ok) {
       $('codeGo').disabled = r.error === 'locked' || r.left === 0;
       $('codeMsg').textContent = r.error === 'wrong code' ? (r.left > 0 ? 'That code doesn\'t match. ' + r.left + (r.left === 1 ? ' try left.' : ' tries left.') : 'Too many wrong codes. Ask ' + first(S.from) + ' for a new one.') : (r.message || r.error);
@@ -236,39 +296,50 @@ function unlock() {
     S.who = (r.env.signers || []).filter(function (x) { return x.n === S.me; })[0] || r.env.signer;
     $('agreeText').textContent = r.env.consentText;
     show('vAgree');
-    prefetchDocs();
-  }).catch(function (e) { $('codeGo').disabled = false; $('codeMsg').textContent = e.message; });
+    // the pages and the documents start coming down now, while the agreement is read, so they are there when it is ticked
+    prefetchDocs(); buildPages();
+  }).catch(function (e) { S.unlocking = false; $('codeGo').classList.remove('busy'); $('codeGo').disabled = false; $('codeMsg').textContent = e.message; });
 }
 
-// ---------- 2. agree to sign electronically
+// ---------- 2. agree to sign electronically. The pages show at once, and the agreement goes on the server's record behind them
+function consent() { return call('consent').then(function (r) { if (!r.ok) throw new Error(r.error); }); }
 function agree() {
-  $('agreeGo').disabled = true;
-  call('consent').then(function (r) {
-    if (!r.ok) { $('agreeGo').disabled = false; $('agreeMsg').textContent = r.error; return; }
-    buildPages(); show('vDocs');
-  }).catch(function (e) { $('agreeGo').disabled = false; $('agreeMsg').textContent = e.message; });
+  if (S.shown || !$('agreeBox').checked) return;
+  S.shown = true; $('agreeGo').disabled = true;
+  show('vDocs');
+  S.consented = consent();
+  S.consented.catch(function (e) { if (e.message !== NOLINE) stop('Can\'t open these documents', e.message); });
+  seen();
 }
+// seen: the agreement is on the record, the pages are on the screen and the first picture is in. Always after the agreement
+function seen() { if (!S.viewed && S.shown && S.pic) S.viewed = S.consented.then(function () { return call('viewed'); }).catch(function () {}); }
 
 // the original PDFs come down while they read, ready to put the signatures on
 function prefetchDocs() {
-  S.docsReady = Promise.all(S.env.docs.map(function (d, i) {
+  var p = Promise.all(S.env.docs.map(function (d, i) {
     return call('doc', { i: i }).then(function (r) { if (!r.ok) throw new Error(r.error); return unb64(r.b64); });
   })).then(function (list) { S.docs = list; return list; });
-  S.docsReady.catch(function () {});
+  S.docsReady = p;
+  p.catch(function () { if (S.docsReady === p) S.docsReady = null; });
+  return p;
 }
+function docs() { return S.docsReady || prefetchDocs(); }
 
 // ---------- 3. the pages, with a box over every place to sign
 function fieldsOn(doc, page) { return S.env.fields.filter(function (f) { return f.doc === doc && f.page === page && mine(f); }); }
 function needs(f) { return f.type === 'sign' || f.type === 'initial' || (f.type === 'text' && f.required) || (f.type === 'check' && f.required) || (f.type === 'email' && f.required && !S.who.email); }
 function buildPages() {
   var box = $('pages'); box.innerHTML = '';
-  var lastDoc = -1, imgs = [];
+  var lastDoc = -1, q = [], live = 0;
   S.pages.forEach(function (p) {
     if (p.doc !== lastDoc) { lastDoc = p.doc; var dn = document.createElement('div'); dn.className = 'dname'; dn.textContent = S.env.docs[p.doc].name.replace(/\.pdf$/i, ''); box.appendChild(dn); }
-    var pg = document.createElement('div'); pg.className = 'pg';
+    var pg = document.createElement('div'), coming = 'Loading page ' + (p.page + 1);
+    pg.className = 'pg wait'; pg.setAttribute('data-t', coming);
     var img = document.createElement('img'); img.alt = 'Page ' + (p.page + 1);
     img.style.aspectRatio = p.w + ' / ' + p.h;
-    pg.appendChild(img); imgs.push({ img: img, part: 'page-' + p.doc + '-' + p.page });
+    var it = { img: img, pg: pg, part: 'page-' + p.doc + '-' + p.page };
+    pg.appendChild(img); q.push(it);
+    pg.addEventListener('click', function () { if (!pg.classList.contains('miss')) return; pg.className = 'pg wait'; pg.setAttribute('data-t', coming); q.push(it); pump(); });
     fieldsOn(p.doc, p.page).forEach(function (f) {
       var el = document.createElement('div'); el.className = 'f'; el.id = 'f_' + f.id;
       el.style.left = (f.fx * 100) + '%'; el.style.top = (f.fy * 100) + '%'; el.style.width = (f.fw * 100) + '%'; el.style.height = (f.fh * 100) + '%';
@@ -285,13 +356,16 @@ function buildPages() {
     });
     box.appendChild(pg);
   });
-  // load the page pictures three at a time
-  var q = imgs.slice(), live = 0, loaded = 0;
+  // the page pictures, three at a time, from the top. One that will not come says so and waits for a tap
   function pump() {
     while (live < 3 && q.length) (function (it) {
       live++;
-      call('page', { part: it.part }).then(function (r) { if (r.ok) it.img.src = 'data:image/jpeg;base64,' + r.b64; })
-        .catch(function () {}).then(function () { live--; loaded++; if (loaded === 1) S.viewed = call('viewed').catch(function () {}); pump(); });
+      call('page', { part: it.part }).then(function (r) {
+        if (!r.ok) throw new Error(r.error);
+        it.img.src = 'data:image/jpeg;base64,' + r.b64; it.pg.className = 'pg';
+        if (!S.pic) { S.pic = true; seen(); }
+      }).catch(function () { it.pg.className = 'pg miss'; it.pg.setAttribute('data-t', 'Tap to load this page'); })
+        .then(function () { live--; pump(); });
     })(q.shift());
   }
   pump();
@@ -311,7 +385,7 @@ function tap(f, el) {
     if (S.done[f.id]) { delete S.done[f.id]; el.classList.remove('done'); el.textContent = f.type === 'sign' ? 'Sign' : 'Initial'; count(); return; }
     if (!have) return openSheet(f.type, function () { tap(f, el); });
     el.textContent = ''; var im = document.createElement('img'); im.src = have.url; el.appendChild(im);
-    el.classList.add('done'); S.done[f.id] = 1;
+    el.classList.add('done'); S.done[f.id] = 1; onward();
   } else if (f.type === 'text' || f.type === 'email') {
     var em = f.type === 'email', ti = $('textIn');
     $('textTitle').textContent = em ? 'Your email' : f.label || 'Type here';
@@ -335,16 +409,28 @@ function saveText() {
   S.values[f.id] = v;
   $('textSheet').classList.add('hide');
   el.textContent = '';
-  if (S.values[f.id]) { var t = document.createElement('span'); t.className = 'tx'; t.textContent = S.values[f.id]; el.appendChild(t); S.done[f.id] = 1; el.classList.add('done'); }
+  if (S.values[f.id]) { var t = document.createElement('span'); t.className = 'tx'; t.textContent = S.values[f.id]; el.appendChild(t); S.done[f.id] = 1; el.classList.add('done'); onward(); }
   else { delete S.done[f.id]; el.classList.remove('done'); el.textContent = f.type === 'email' ? 'Email' : f.label || 'Type'; }
   count();
+}
+// point at a box: bring it to the middle of the screen when it is off it, and pulse it
+function point(el, always) {
+  var r = el.getBoundingClientRect();
+  if (always || r.top < 80 || r.bottom > window.innerHeight - 120) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  el.classList.remove('pulse'); void el.offsetWidth; el.classList.add('pulse');
+}
+// a box filled: on to the next one by itself, so signing is tap, tap, tap
+function onward() {
+  clearTimeout(onward.h);
+  onward.h = setTimeout(function () {
+    var l = left();
+    if (l.length && $('sheet').classList.contains('hide') && $('textSheet').classList.contains('hide')) point($('f_' + l[0].id));
+  }, 420);
 }
 function next() {
   var l = left();
   if (!l.length) return askFinish();
-  var el = $('f_' + l[0].id);
-  el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  el.classList.remove('pulse'); void el.offsetWidth; el.classList.add('pulse');
+  clearTimeout(onward.h); point($('f_' + l[0].id), true);
 }
 
 // ---------- the signature sheet: draw with a finger, or type
@@ -401,10 +487,20 @@ function typedCanvas(text) {
   g.fillText(text, 20, 98);
   return trim(c);
 }
+// the handwriting font comes down beside the page, not ahead of it, so a typed signature waits for it: 2.5 seconds
+// at most for its style sheet, then 2.5 at most for the font
+function fontIn(text) {
+  var t0 = Date.now();
+  function css() { return window.fontCssIn || Date.now() - t0 > 2500 ? Promise.resolve() : wait(100).then(css); }
+  return css().then(function () { return Promise.race([document.fonts.load('600 120px "Dancing Script"', text), wait(2500)]); }).catch(function () {});
+}
 function useSig() {
-  var cv;
-  if (mode === 'draw') { if (!inked) return; cv = trim(pad); }
-  else { var t = $('typeName').value.trim(); if (!t) return; cv = typedCanvas(t); }
+  if (mode === 'draw') { if (inked) keepSig(trim(pad)); return; }
+  var t = $('typeName').value.trim(); if (!t || useSig.busy) return;
+  useSig.busy = true;
+  fontIn(t).then(function () { useSig.busy = false; keepSig(typedCanvas(t)); });
+}
+function keepSig(cv) {
   if (!cv) return;
   var url = cv.toDataURL('image/png'), item = { url: url, bytes: unb64(url.split(',')[1]) };
   if (kind === 'sign') { S.sig = item; S.method = mode === 'type' ? 'typed' : 'drawn'; } else S.init = item;
@@ -412,62 +508,103 @@ function useSig() {
   if (then) then();
 }
 
-// ---------- 4. sign, put the signatures on, file the copy
+// ---------- 4. sign. The signature is saved first, and the wait says so. Then their copy is made and filed, then the tick:
+// a tick any sooner and they close the page before the copy is filed, and nobody gets it
+var busy = false;
 function askFinish() {
   var n = S.env.fields.filter(function (f) { return f.type === 'sign' && mine(f); }).length;
   $('confirmTitle').textContent = 'Sign ' + S.env.docs.length + (S.env.docs.length === 1 ? ' document?' : ' documents?');
   $('confirmText').textContent = 'Your signature goes in ' + n + (n === 1 ? ' place' : ' places') + '. This is the same as signing on paper.';
   $('confirm').classList.remove('hide');
+  warm();
 }
+function state(s) { $('vDone').setAttribute('data-state', s); }
 function finish() {
-  $('confirm').classList.add('hide'); show('vDone');
+  if (busy) return;
+  busy = true; S.again = false;
+  $('confirm').classList.add('hide'); show('vDone'); state('saving');
   $('doneSpin').classList.remove('hide'); $('doneBody').classList.add('hide'); $('doneErr').classList.add('hide');
-  // the server logs that the pages were seen before it logs the signing, so the certificate keeps the steps in order.
-  // On a slow line that call can still be on its way, so wait for it, 8 seconds at most
-  var seen = Promise.race([S.viewed || Promise.resolve(), new Promise(function (ok) { setTimeout(ok, 8000); })]);
-  var signed = S.signedEnv ? Promise.resolve({ ok: true, env: S.signedEnv }) : seen.then(function () {
-    return call('sign', { sig: b64(S.sig.bytes), init: S.init ? b64(S.init.bytes) : '', method: S.method, values: S.values }); });
+  $('doneSay').textContent = 'Saving your signature';
+  // a try that ran out, or 12 seconds gone by, and the wait says so
+  var slow = function () { if (busy) $('doneSay').textContent = 'Your connection is slow. Still trying, keep this page open.'; };
+  var clock = setTimeout(slow, 12000);
+  // the server's record has the agreement, then the viewing, then the signing. The agreement has to be there, and is asked
+  // again if it did not get through. The viewing is waited for, 8 seconds at most
+  var signed = S.signedEnv ? Promise.resolve({ ok: true, env: S.signedEnv, all: S.signedAll }) :
+    S.consented.catch(function () { slow(); S.consented = consent(); return S.consented; })
+      .then(function () { seen(); return Promise.race([S.viewed || Promise.resolve(), wait(8000)]); })
+      .then(function () { return call('sign', { sig: b64(S.sig.bytes), init: S.init ? b64(S.init.bytes) : '', method: S.method, values: S.values }, slow); });
   signed.then(function (r) {
     if (!r.ok) throw new Error(r.error);
-    S.signedEnv = r.env;
-    if (r.all === false) return 'waiting';
-    // two signers: the copy carries both signatures, so the page gets the other one's from the server
-    var both = (r.env.signers || []).length > 1 ? call('sigs').then(function (g) {
-      if (!g.ok) throw new Error(g.error);
-      var sigs = {}, inits = {};
-      Object.keys(g.sigs || {}).forEach(function (k) { sigs[k] = unb64(g.sigs[k]); });
-      Object.keys(g.inits || {}).forEach(function (k) { inits[k] = unb64(g.inits[k]); });
-      return { sigs: sigs, inits: inits };
-    }) : Promise.resolve(null);
-    return Promise.all([S.docsReady.then(function (docs) { return checkDocs(docs, r.env); }), both]).then(function (x) {
-      var o = { docs: x[0], fields: r.env.fields, values: r.env.values || {}, sig: S.sig.bytes, init: S.init ? S.init.bytes : null,
-        signedAt: r.env.signedAt, env: r.env, events: r.env.events };
-      if (x[1]) { o.sigs = x[1].sigs; o.inits = x[1].inits; o.sigs[S.me] = S.sig.bytes; if (S.init) o.inits[S.me] = S.init.bytes; }
-      return HubSeal.seal(o);
-    }).then(function (out) {
-      S.out = out.combined;
-      return call('store', { pdf: b64(out.combined) }, 3);
-    });
-  }).then(function (r) {
-    if (r !== 'waiting' && !r.ok) throw new Error(r.error);
-    var e = S.signedEnv;
-    $('doneSpin').classList.add('hide'); $('doneBody').classList.remove('hide');
-    if (r === 'waiting') {
-      var others = (e.signers || []).filter(function (x) { return x.n !== S.me && !x.signedAt; }).map(function (x) { return first(x.name); });
-      $('doneTitle').textContent = 'Signed, thanks ' + first(S.who.name);
-      $('doneText').textContent = waitText(others, !!S.who.email, (e.sender || {}).name);
-      $('dlGo').classList.add('hide');
-    } else {
-      $('doneTitle').textContent = 'All signed, thanks ' + first(S.who.name);
-      $('doneText').textContent = 'Signed ' + HubSeal.when(e.signedAt) + '. ' + (S.who.email ? 'Your copy is on its way to your email too.' : 'Download your copy below.');
-      $('dlGo').classList.remove('hide');
-    }
-    $('doneId').textContent = 'Envelope ID ' + e.id;
-  }).catch(function (err) {
-    $('doneSpin').classList.add('hide'); $('doneErr').classList.remove('hide');
-    $('doneErrText').textContent = (S.signedEnv ? 'Your signature is saved. ' : '') + (err && err.message || 'Something went wrong') + '.';
-  });
+    S.signedEnv = r.env; S.signedAll = r.all !== false; clearTimeout(clock);
+    if (!S.signedAll) return;
+    $('doneSay').textContent = 'Signed. Getting your copy ready';
+    state('signed');
+    clock = setTimeout(function () { if (busy) $('doneSay').textContent = 'Signed. Still sending your copy, keep this page open.'; }, 25000);
+    return copy();
+  }).then(function () { busy = false; clearTimeout(clock); signedScreen(); })
+    .catch(function (err) { busy = false; clearTimeout(clock); if (S.signedEnv) { try { signedScreen(); } catch (x) {} } else notSigned(err); });
 }
+function whenText(iso) { try { return HubSeal.when(iso); } catch (x) { return ''; } }
+function copyLine(text) { $('copyLine').classList.remove('hide'); $('copyText').textContent = text; }
+function signedScreen() {
+  var e = S.signedEnv, w = whenText(e.signedAt);
+  $('doneSpin').classList.add('hide'); $('doneErr').classList.add('hide'); $('doneBody').classList.remove('hide');
+  $('dlGo').classList.add('hide');
+  $('doneId').textContent = 'Envelope ID ' + e.id;
+  if (!S.signedAll) {
+    var others = (e.signers || []).filter(function (x) { return x.n !== S.me && !x.signedAt; }).map(function (x) { return first(x.name); });
+    $('doneTitle').textContent = 'Signed, thanks ' + first(S.who.name);
+    $('doneText').textContent = waitText(others, !!S.who.email, (e.sender || {}).name);
+    $('copyLine').classList.add('hide');
+    state('waiting');
+  } else {
+    $('doneTitle').textContent = 'All signed, thanks ' + first(S.who.name);
+    $('doneText').textContent = 'Signed' + (w ? ' ' + w : '') + '.';
+    if (S.copied) { copyLine(S.who.email ? 'Your copy is on its way to your email too.' : 'Download your copy below.'); $('dlGo').classList.remove('hide'); }
+    else copyLine((first((e.sender || {}).name) || 'The sender') + ' will send you your signed copy.');
+    state(S.copied ? 'done' : 'nocopy');
+  }
+}
+// their copy: the signatures put on the documents here, with the certificate, then filed and emailed by the server.
+// If it cannot be made or filed from this page, nothing is lost: the signing is on record and the sender makes the copy.
+// It never fails the signing: it ends with S.copied set or not
+function copy() {
+  var e = S.signedEnv;
+  // two signers: the copy carries both signatures, so the page gets the other one's from the server
+  var both = (e.signers || []).length > 1 ? call('sigs').then(function (g) {
+    if (!g.ok) throw new Error(g.error);
+    var sigs = {}, inits = {};
+    Object.keys(g.sigs || {}).forEach(function (k) { sigs[k] = unb64(g.sigs[k]); });
+    Object.keys(g.inits || {}).forEach(function (k) { inits[k] = unb64(g.inits[k]); });
+    return { sigs: sigs, inits: inits };
+  }) : Promise.resolve(null);
+  return Promise.all([docs().then(function (d) { return checkDocs(d, e); }), both]).then(function (x) {
+    var o = { docs: x[0], fields: e.fields, values: e.values || {}, sig: S.sig.bytes, init: S.init ? S.init.bytes : null,
+      signedAt: e.signedAt, env: e, events: e.events };
+    if (x[1]) { o.sigs = x[1].sigs; o.inits = x[1].inits; o.sigs[S.me] = S.sig.bytes; if (S.init) o.inits[S.me] = S.init.bytes; }
+    return HubSeal.seal(o);
+  }).then(function (out) {
+    S.out = out.combined;
+    $('doneSay').textContent = 'Signed. Sending your copy';
+    return call('store', { pdf: b64(out.combined) });
+  }).then(function (r) {
+    if (!r.ok) throw new Error(r.error);
+    S.copied = true;
+  }).catch(function () { S.out = null; S.copied = false; });
+}
+// the signing did not get through. Nothing they did is lost: the page keeps it and tries again when the line is back
+function notSigned(err) {
+  var m = String(err && err.message || ''), line = m === NOLINE || !m;
+  $('doneSpin').classList.add('hide'); $('doneBody').classList.add('hide'); $('doneErr').classList.remove('hide');
+  $('doneErrText').textContent = line ? 'That did not go through. Check your signal, then tap Try again. Your signatures are kept on this page.' :
+    /open the link again/i.test(m) ? 'This page was open too long, or the link was opened somewhere else. Open your link again to sign.' :
+    /withdrawn|not valid|boxes still need|agree to sign|No signature/i.test(m) ? m.replace(/\.$/, '') + '.' : 'Something went wrong at our end. Tap Try again.';
+  $('retryGo').classList.toggle('hide', /open the link again|withdrawn|not valid/i.test(m));
+  S.again = line;
+  state('error');
+}
+function again() { if (S.again && !busy && !S.signedEnv) finish(); }
 function checkDocs(docs, env) {
   return Promise.all(docs.map(function (d) { return HubSeal.sha256(d); })).then(function (h) {
     h.forEach(function (x, i) { if (x !== env.docs[i].sha256) throw new Error('A document did not come through right, try again'); });
@@ -484,11 +621,12 @@ function download() {
 $('code').addEventListener('input', function () { $('codeMsg').textContent = ''; if ($('code').value.replace(/\D/g, '').length === 6) unlock(); });
 $('code').addEventListener('keydown', function (e) { if (e.key === 'Enter') unlock(); });
 $('codeGo').addEventListener('click', unlock);
+$('stopGo').addEventListener('click', function () { location.reload(); });
 $('agreeBox').addEventListener('change', function () { $('agreeGo').disabled = !this.checked; });
 $('agreeGo').addEventListener('click', agree);
 $('nextGo').addEventListener('click', next);
 $('tDraw').addEventListener('click', function () { setMode('draw'); });
-$('tType').addEventListener('click', function () { setMode('type'); typed(); });
+$('tType').addEventListener('click', function () { setMode('type'); typed(); fontIn($('typeName').value); });
 $('typeName').addEventListener('input', typed);
 $('sheetClear').addEventListener('click', function () { if (mode === 'draw') clearPad(); else { $('typeName').value = ''; typed(); } });
 $('sheetUse').addEventListener('click', useSig);
@@ -501,6 +639,11 @@ $('textIn').addEventListener('keydown', function (e) { if (e.key === 'Enter') sa
 $('textBack').addEventListener('click', function () { $('textSheet').classList.add('hide'); });
 $('retryGo').addEventListener('click', finish);
 window.addEventListener('resize', function () { if (!$('sheet').classList.contains('hide') && !inked) sizePad(); });
+// a signing that did not get through goes again by itself when the line comes back, or when they come back to the page
+window.addEventListener('online', again);
+document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') again(); });
+// while the documents are being read, a hello every 25 seconds keeps the line to the server awake
+setInterval(function () { if (API && S.shown && !S.signedEnv && !busy && document.visibilityState === 'visible') warm(); }, 25000);
 start();
 </script>
 </body>
