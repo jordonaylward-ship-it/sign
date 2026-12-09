@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#ffffff">
-<meta name="hub-sign-page" content="3">
+<meta name="hub-sign-page" content="4">
 <title>Documents to sign</title>
 <link rel="preconnect" href="https://script.google.com">
 <link rel="preconnect" href="https://script.googleusercontent.com">
@@ -179,12 +179,14 @@ small.tiny{font-size:12px;color:var(--mut)}
 'use strict';
 /* Hub Sign, the page a client signs on. Page 3, 9 Dec 2026, after the first real client was left on a spinner:
    every call to the server has a time limit and is sent again when it runs out, every wait says what it is waiting
-   for, the pages come down while the agreement is read, and the last wait says when the signature is saved. */
+   for, the pages come down while the agreement is read, and the last wait says when the signature is saved.
+   Page 4, the same day, for server 8: the agreement and the viewing go to the server in one call, and the signing no
+   longer waits for the viewing to be on the record, because server 8 puts it there. Server 7 is still understood. */
 var API = '';
 var $ = function (id) { return document.getElementById(id); };
 var P = (function () { var h = {}; location.hash.replace(/^#/, '').split('&').forEach(function (kv) { var i = kv.indexOf('='); if (i > 0) h[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1)); }); return h; })();
 var S = { ip: '', s: '', env: null, pages: [], docs: [], sig: null, init: null, method: 'drawn', values: {}, done: {}, out: null,
-  consented: null, viewed: null, shown: false, pic: false, again: false, me: 1, who: null };
+  consented: null, viewed: null, shown: false, pic: false, again: false, me: 1, who: null, v: 7 };
 var UA = navigator.userAgent.slice(0, 300);
 
 function wait(ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); }
@@ -262,6 +264,7 @@ function start() {
   Promise.all([config(), Promise.race([ipLookup(), wait(700)])])
   .then(function () { return call('open'); }).then(function (r) {
     if (!r.ok) return stop('Can\'t open these documents', r.error);
+    S.v = +r.v || 7;      // which server this is. From 8 it says so
     if (r.status === 'signed' || r.status === 'completed') return stop('Already signed', 'These documents were signed. ' + (r.mailed === false ? 'Ask ' + (first(r.from) || 'the sender') + ' if you need a copy.' : 'Your copy was sent to you.'));
     if (r.mine === 'signed') return stop('You have signed', waitText(r.waitingFor, r.mailed !== false, r.from));
     $('startSpin').classList.add('hide'); $('startBody').classList.remove('hide');
@@ -302,7 +305,12 @@ function unlock() {
 }
 
 // ---------- 2. agree to sign electronically. The pages show at once, and the agreement goes on the server's record behind them
-function consent() { return call('consent').then(function (r) { if (!r.ok) throw new Error(r.error); }); }
+// Server 8 takes the agreement and the viewing in one call, in that order, when the pages are already on the screen
+function consent() {
+  var both = S.v >= 8 && S.pic && !S.viewed, p = call('consent', both ? { seen: 1 } : null).then(function (r) { if (!r.ok) throw new Error(r.error); });
+  if (both) { S.viewed = p.catch(function () { S.viewed = null; }); }
+  return p;
+}
 function agree() {
   if (S.shown || !$('agreeBox').checked) return;
   S.shown = true; $('agreeGo').disabled = true;
@@ -529,11 +537,12 @@ function finish() {
   var slow = function () { if (busy) $('doneSay').textContent = 'Your connection is slow. Still trying, keep this page open.'; };
   var clock = setTimeout(slow, 12000);
   // the server's record has the agreement, then the viewing, then the signing. The agreement has to be there, and is asked
-  // again if it did not get through. The viewing is waited for, 8 seconds at most
+  // again if it did not get through. Server 8 puts the viewing ahead of the signing itself when the signing says the
+  // documents were on the screen, seen. Server 7 does not, so there the viewing is waited for, 8 seconds at most
   var signed = S.signedEnv ? Promise.resolve({ ok: true, env: S.signedEnv, all: S.signedAll }) :
     S.consented.catch(function () { slow(); S.consented = consent(); return S.consented; })
-      .then(function () { seen(); return Promise.race([S.viewed || Promise.resolve(), wait(8000)]); })
-      .then(function () { return call('sign', { sig: b64(S.sig.bytes), init: S.init ? b64(S.init.bytes) : '', method: S.method, values: S.values }, slow); });
+      .then(function () { if (S.v >= 8) return; seen(); return Promise.race([S.viewed || Promise.resolve(), wait(8000)]); })
+      .then(function () { return call('sign', { sig: b64(S.sig.bytes), init: S.init ? b64(S.init.bytes) : '', method: S.method, values: S.values, seen: S.pic ? 1 : 0 }, slow); });
   signed.then(function (r) {
     if (!r.ok) throw new Error(r.error);
     S.signedEnv = r.env; S.signedAll = r.all !== false; clearTimeout(clock);
